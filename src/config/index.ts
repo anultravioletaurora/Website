@@ -5,7 +5,7 @@ import {
 	mdiLinkedin,
 	mdiMastodon,
 	mdiPost,
-	mdiJellyfish,
+	mdiToolbox,
 	mdiReddit,
 	mdiRss,
 	mdiButterflyOutline,
@@ -24,6 +24,11 @@ export const navLinks: Link[] = [
 		label: 'Blog',
 		icon: mdiPost,
 		href: '/blog',
+	},
+	{
+		label: 'Projects',
+		icon: mdiToolbox,
+		href: '/projects',
 	},
 	{
 		label: 'Contact',
@@ -93,13 +98,3 @@ export const rssLink = {
 	icon: mdiRss,
 	href: '/blog/rss.xml',
 } satisfies Link
-
-export const projects: Link[] = [
-	{
-		label: 'Jellify',
-		icon: mdiJellyfish,
-		href: 'https://jellify.app',
-		description:
-			'A free and open source music player for Jellyfin, available on iOS and Android.',
-	},
-]

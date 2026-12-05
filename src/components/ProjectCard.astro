@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro'
+import { getProjectIcon, type Project } from '@/config/projects'
+
+interface Props {
+	project: Project
+}
+
+const { project } = Astro.props
+---
+
+<a class='card' href={`/projects/${project.id}`}>
+	<Icon path={getProjectIcon(project)} />
+	<span>
+		<strong>{project.data.title}</strong>
+		<small>{project.data.summary}</small>
+	</span>
+</a>
+
+<style>
+	.card {
+		display: flex;
+		align-items: flex-start;
+		gap: 1rem;
+		color: var(--color);
+		text-decoration: none;
+		border: 2px solid var(--border-color);
+		border-radius: 14px;
+		padding: 1rem 1.25rem;
+	}
+
+	.card:hover,
+	.card:focus-visible {
+		border-color: var(--primary);
+	}
+
+	.card > :global(.icon) {
+		width: 2rem;
+		height: 2rem;
+		color: var(--primary);
+	}
+
+	span {
+		display: flex;
+		flex-direction: column;
+	}
+
+	strong {
+		font-size: 1.125rem;
+	}
+
+	small {
+		font-size: 0.9375rem;
+		color: var(--neutral);
+	}
+</style>

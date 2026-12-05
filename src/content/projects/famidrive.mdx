@@ -1,0 +1,41 @@
+---
+title: FamiDrive
+summary:
+  A TV-first game console you build out of NixOS, with every emulator and game store behind one
+  controller-driven menu.
+icon: mdiController
+role: Creator and developer
+started: 2026-10-05
+repo: https://github.com/anultravioletaurora/FamiDrive
+order: 2
+---
+
+FamiDrive, "a 10,000-in-1 declarative system", is a free game console operating system built on
+[NixOS](https://nixos.org). A box boots straight into [ES-DE](https://es-de.org) running inside
+[gamescope](https://github.com/ValveSoftware/gamescope), and puts console emulators, Steam, GOG,
+Epic and Amazon games, Minecraft and Jellyfin behind one menu you drive with a controller.
+
+Nothing on the box is set up by hand. The emulators, their settings, the menu and where every game
+comes from are all one Nix flake. ROMs, firmware and saves can live on a
+[RomM](https://github.com/rommapp/romm) server, so any number of boxes, even ones outside the house,
+are just more clients of the same library.
+
+## Why I built it
+
+On a console where Steam is the whole interface, everything that isn't a Steam game is a guest:
+emulators are imported as Steam shortcuts, saves outside Steam Cloud need their own backups, and
+Steam Input sits in front of every controller. FamiDrive keeps the good part, a box that boots into
+a console UI and never needs a desktop, and makes Steam just one entry on the menu.
+
+## My involvement
+
+I created FamiDrive in October 2026 and I build it myself: the NixOS module, the packaging for each
+emulator and launcher, RomM sync, and the docs. It's GPL-3.0 licensed.
+
+## Status
+
+It's early. FamiDrive runs on two boxes: a gaming PC that boots into ES-DE at 4K120 with HDR, and a
+small Intel office PC installed fresh from the README. GameCube and Switch games launch and quit
+back to the menu from the controller, Steam games launch with rough edges, and RomM sync works for
+GameCube, Wii, Switch and Clone Hero. Game-by-game results are in the
+[compatibility list](https://anultravioletaurora.github.io/FamiDrive/).

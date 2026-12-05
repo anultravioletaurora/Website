@@ -1,0 +1,33 @@
+---
+title: Jellify
+summary: A free and open source music player for Jellyfin, available on iOS and Android.
+icon: mdiJellyfish
+role: Creator and lead developer
+started: 2024-08-09
+website: https://jellify.app
+repo: https://github.com/Jellify-Music/App
+order: 1
+---
+
+Jellify is a music player for [Jellyfin](https://jellyfin.org), the free and open source media
+server. It's built with [React Native](https://reactnative.dev), so one TypeScript codebase runs on
+both iOS and Android, and it's MIT licensed.
+
+## My involvement
+
+I created Jellify and I'm its lead developer. I started the current version on August 9, 2024, and
+tagged the first release, 0.0.1, on January 10, 2025. Since then I've written most of the code, cut
+the releases (including over-the-air updates between store releases), and run the project and its
+community, alongside a growing group of contributors.
+
+## How it got here
+
+Jellify is my third attempt at this app. The first, started in October 2021, was a native
+[SwiftUI](https://github.com/anultravioletaurora/Jellify---Swift/) app that synced the whole library
+to the phone. It worked, but only on Apple devices, and every sync was manual and all or nothing, so
+it got slower as my library grew. A React Native rewrite in March 2022 lasted two weeks.
+
+The version that stuck stopped syncing altogether. Jellify asks Jellyfin only for what you're
+looking at, caches the responses with [TanStack Query](https://tanstack.com/query), and persists
+that cache to [MMKV](https://github.com/mrousavy/react-native-mmkv), so the app opens straight into
+your library while Jellyfin stays the source of truth.

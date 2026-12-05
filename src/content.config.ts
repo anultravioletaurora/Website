@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
+import * as mdi from '@mdi/js'
 
 /**
  * The blog collection defines the structure and metadata for blog posts.
@@ -24,4 +25,30 @@ const blog = defineCollection({
 	}),
 })
 
-export const collections = { blog }
+/**
+ * The projects collection holds a profile page for each project, served at /projects/<file name>.
+ *
+ * The frontmatter feeds the cards on the home page and /projects; the body is the in-depth write-up.
+ */
+const projects = defineCollection({
+	loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+	schema: z.object({
+		title: z.string(),
+		// One sentence, shown on the project cards and used as the page description
+		summary: z.string(),
+		// The name of a Material Design Icons export from @mdi/js, e.g. `mdiGamepad`
+		icon: z
+			.string()
+			.refine((name) => name in mdi, 'Not an icon exported by @mdi/js'),
+		// What I do on the project, e.g. "Creator and lead developer"
+		role: z.string(),
+		// When I started working on it
+		started: z.coerce.date(),
+		website: z.url().optional(),
+		repo: z.url().optional(),
+		// Lower numbers are listed first
+		order: z.number().default(0),
+	}),
+})
+
+export const collections = { blog, projects }

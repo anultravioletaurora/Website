@@ -1,0 +1,187 @@
+---
+import { render } from 'astro:content'
+import { mdiGithub, mdiOpenInNew } from '@mdi/js'
+import Icon from '@/components/Icon.astro'
+import {
+	formatProjectStart,
+	getProjectIcon,
+	getProjects,
+	type Project,
+} from '@/config/projects'
+import { SITE_NAME } from '@/config'
+import Layout from '../../layouts/Layout.astro'
+
+export async function getStaticPaths() {
+	const projects = await getProjects()
+	return projects.map((project) => ({
+		params: { id: project.id },
+		props: { project },
+	}))
+}
+
+const { project } = Astro.props as { project: Project }
+const { Content } = await render(project)
+const { title, summary, role, started, website, repo } = project.data
+---
+
+<Layout
+	title={`${title} - ${SITE_NAME}`}
+	description={summary}
+	schema={{
+		'@type': 'SoftwareSourceCode',
+		name: title,
+		description: summary,
+		url: website ?? repo,
+		codeRepository: repo,
+		author: { '@type': 'Person', name: SITE_NAME, url: Astro.site?.href },
+	}}
+>
+	<main>
+		<article>
+			<a class='back' href='/projects'>
+				← Projects
+			</a>
+
+			<header>
+				<Icon path={getProjectIcon(project)} />
+				<h1>{title}</h1>
+			</header>
+			<p class='lede'>{summary}</p>
+
+			<dl>
+				<div>
+					<dt>Role</dt>
+					<dd>{role}</dd>
+				</div>
+				<div>
+					<dt>Since</dt>
+					<dd>
+						<time datetime={started.toISOString()}>
+							{formatProjectStart(started)}
+						</time>
+					</dd>
+				</div>
+			</dl>
+
+			<div class='actions'>
+				{website && (
+					<a class='button' href={website}>
+						Visit the website
+						<Icon path={mdiOpenInNew} />
+					</a>
+				)}
+				{repo && (
+					<a class:list={['button', { secondary: website }]} href={repo}>
+						View on GitHub
+						<Icon path={mdiGithub} />
+					</a>
+				)}
+			</div>
+
+			<Content />
+		</article>
+	</main>
+</Layout>
+
+<style>
+	main {
+		padding: 3rem 1rem 4rem;
+	}
+
+	article {
+		max-width: 42rem;
+		margin: 0 auto;
+	}
+
+	.back {
+		color: var(--primary);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	header {
+		margin-top: 1.5rem;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	header > :global(.icon) {
+		width: 2.5rem;
+		height: 2.5rem;
+		color: var(--primary);
+	}
+
+	h1 {
+		margin: 0;
+	}
+
+	.lede {
+		font-size: 1.125rem;
+		color: var(--neutral);
+	}
+
+	dl {
+		margin: 1.5rem 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+	}
+
+	dt {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--accent);
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	.actions {
+		margin: 1.5rem 0 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.625rem 1.25rem;
+		border: 2px solid var(--primary);
+		border-radius: 7px;
+		background-color: var(--primary);
+		color: var(--background);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.button:hover,
+	.button:focus-visible {
+		box-shadow: 0 8px 24px -8px var(--primary);
+	}
+
+	.button.secondary {
+		background-color: transparent;
+		color: var(--primary);
+	}
+
+	/* Markdown output isn't scoped, so style it through :global */
+	article :global(h2) {
+		margin: 2.5rem 0 0.5rem;
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	article :global(ul),
+	article :global(ol) {
+		padding-left: 1.25rem;
+	}
+
+	article :global(a:not(.button, .back)) {
+		color: var(--primary);
+	}
+</style>

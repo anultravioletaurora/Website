@@ -2,9 +2,12 @@
 import { mdiArrowRight } from '@mdi/js'
 import Icon from '@/components/Icon.astro'
 import { formatPostDate, getPosts, getPostSnippet } from '@/config/blog'
-import { projects, SITE_DESCRIPTION, SITE_NAME, socialLinks } from '@/config'
+import ProjectCard from '@/components/ProjectCard.astro'
+import { getProjects } from '@/config/projects'
+import { SITE_DESCRIPTION, SITE_NAME, socialLinks } from '@/config'
 import Layout from '../layouts/Layout.astro'
 
+const projects = await getProjects()
 const recentPosts = (await getPosts()).slice(0, 3)
 ---
 
@@ -61,17 +64,14 @@ const recentPosts = (await getPosts()).slice(0, 3)
 		</section>
 
 		<section aria-labelledby='projects-heading'>
-			<h2 id='projects-heading'>Projects</h2>
+			<div class='section-header'>
+				<h2 id='projects-heading'>Projects</h2>
+				<a href='/projects'>All projects →</a>
+			</div>
 			<ul class='cards'>
 				{projects.map((project) => (
 					<li>
-						<a class='card' href={project.href}>
-							<Icon path={project.icon} />
-							<span>
-								<strong>{project.label}</strong>
-								<small>{project.description}</small>
-							</span>
-						</a>
+						<ProjectCard project={project} />
 					</li>
 				))}
 			</ul>
@@ -288,13 +288,6 @@ const recentPosts = (await getPosts()).slice(0, 3)
 		border-color: var(--primary);
 	}
 
-	.card > :global(.icon) {
-		width: 2rem;
-		height: 2rem;
-		color: var(--primary);
-	}
-
-	.card span,
 	.post {
 		display: flex;
 		flex-direction: column;

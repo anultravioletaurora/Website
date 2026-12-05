@@ -135,7 +135,7 @@ textarea {
 		box-shadow 150ms ease;
 }
 
-/* Nudges the arrow on "Read the blog" and "Send" towards where it leads */
+/* Nudges a button's icon towards where it leads, so icons in buttons always go after the label */
 .button .icon {
 	transition: transform 150ms ease;
 }
