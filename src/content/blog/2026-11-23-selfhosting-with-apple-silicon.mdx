@@ -7,15 +7,17 @@ description: Self-hosting on a six-node Mac Mini cluster with Nomad, Consul, and
 import { Image } from 'astro:assets'
 import rackPhoto from '../../assets/blog/iselfhost-rack.jpg'
 import Sponsor from '@/components/Sponsor.astro'
-import ClusterMap from '@/components/ClusterMap.astro'
-import ContainerRuntimes from '@/components/ContainerRuntimes.astro'
-import PowerChart from '@/components/PowerChart.astro'
-import ReleaseNotesPipeline from '@/components/ReleaseNotesPipeline.astro'
+import RackEnclosures from '@/components/iselfhost/RackEnclosures.astro'
+import ClusterMap from '@/components/iselfhost/ClusterMap.astro'
+import ContainerRuntimes from '@/components/iselfhost/ContainerRuntimes.astro'
+import PowerChart from '@/components/iselfhost/PowerChart.astro'
+import ReleaseNotesPipeline from '@/components/iselfhost/ReleaseNotesPipeline.astro'
+import AppTiers from '@/components/iselfhost/AppTiers.astro'
 
 <figure>
   <Image
     src={rackPhoto}
-    alt='A rack of UniFi networking gear above six Mac Minis in RackMac Mini enclosures, labeled orion, taurus, cassiopeia, galileo, hopper, and lovelace'
+    alt='A rack of UniFi networking gear above six Mac Minis in 2 Sonnettech RackMac Mini enclosures, labeled orion, taurus, cassiopeia, galileo, hopper, and lovelace'
     widths={[672, 1344, 1971]}
     sizes='(max-width: 42rem) 100vw, 42rem'
     loading='eager'
@@ -42,9 +44,9 @@ Nearly two years in, I've gotten into a rhythm working with them, and I have ple
 ## Bearing Fruition
 
 Part of why I went down this path was curiosity about Apple Silicon's performance per watt. A Mac
-Mini sips power at idle, runs nearly silent, and still has a Media Engine for video, a GPU that
-speaks Metal, and a Neural Engine for CoreML. For a homelab that's on 24/7, and for someone who's
-familiar with Apple products, that's a pretty compelling package to put in a rack.
+Mini sips power at idle, runs damn near silent, and still has a Media Engine for video, a GPU that
+speaks Metal, and a Neural Engine for CoreML workloads. For a homelab that's on 24/7, and for
+someone who's already cozy with Apple products, that's a pretty compelling package.
 
 The other part was practical. I work on [Jellify](https://jellify.app), a music player for Jellyfin,
 and it ships on iOS. Building and testing an iOS app, even in a CI pipeline, requires Xcode, which
@@ -58,19 +60,18 @@ Here's what that rack looks like, from the network on down.
 My homelab uses [UniFi](https://ui.com) networking throughout. The
 [Dream Machine Pro](https://store.ui.com/us/en/products/udm-pro) handles routing and doubles as the
 console for managing everything remotely. The
-[Aggregation switch](https://store.ui.com/us/en/products/usw-aggregation) provides the 10Gbit
-backbone, and a [24-port switch](https://store.ui.com/us/en/products/usw-24) handles everything that
-doesn't need the extra bandwidth.
+[Aggregation switch](https://store.ui.com/us/en/products/usw-aggregation) provides the 10Gbit links,
+and a [24-port switch](https://store.ui.com/us/en/products/usw-24) handles everything that doesn't
+need the extra bandwidth.
 
-Only the Cosmonautical datacenter (more on the datacenters in a sec) gets the 10Gbit backbone,
-because of how much data its nodes move between each other. Jellyfin, Nextcloud, and friends read
-their libraries over NFS from the UNAS, SeaweedFS replicates every write across its three volume
-servers, and Patroni streams every Postgres change from the primary to its replicas. A gigabit link
-tops out around 115 MB/s, which that mix can eat up on its own, and when it does, everything sharing
-the link slows down with it. With ten times the headroom, a replica catching up or a library scan
-doesn't get in the way of someone's movie. The Jellify nodes mostly talk to GitHub, where my
-internet connection is the bottleneck long before the switch is, so 1Gbit through the USW-24 is
-plenty.
+Only the Cosmonautical datacenter (more on the datacenters in a sec) gets the 10Gbit link, because
+of how much data its nodes move between each other. Jellyfin, Nextcloud, and friends read their
+libraries over NFS from the UNAS, SeaweedFS replicates every write across its three volume servers,
+and Patroni streams every Postgres change from the primary to its replicas. A gigabit link tops out
+around 115 MB/s, which that mix can eat up on its own, and when it does, everything sharing the link
+slows down with it. With ten times the headroom, a replica catching up or a library scan doesn't get
+in the way of someone's movie. The Jellify nodes mostly talk to GitHub, where my internet connection
+is the bottleneck long before the switch is, so 1Gbit through the USW-24 is plenty.
 
 My favorite [Ubiquiti Networks](https://en.wikipedia.org/wiki/Ubiquiti) fun fact is that founder
 [Robert Pera](https://en.wikipedia.org/wiki/Robert_Pera) had worked at Apple before starting the
@@ -78,27 +79,26 @@ company, so it seems poetic to _unify_ Apple and Ubiquiti hardware together.
 
 ### The Compute
 
-Six Mac Minis live in two Sonnet [RackMac Mini](https://www.sonnettech.com/product/rackmacmini.html)
-enclosures, three to a 2U shelf. The Minis are split into two Nomad datacenters:
+The six Mac Minis live in two Sonnet
+[RackMac Mini](https://www.sonnettech.com/product/rackmacmini.html) enclosures, three to a 2U shelf,
+and each shelf is its own Nomad datacenter.
 
-- **Cosmonautical** • _the core cluster_
-  - Runs Nomad and Consul as server-client combos
-  - Hosts everything I self-host, from Postgres to Jellyfin
-- **Jellify** • _client-only_
-  - Runs
-    [GitHub Actions runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners)
-    for Jellify
-    - [Xcode](https://developer.apple.com/xcode/), [Maestro](https://maestro.mobile.dev),
-      simulators, and the [Android SDK](https://developer.android.com/studio) are all provisioned by
-      Ansible, so a fresh Mac goes from unboxed to building and testing apps with a single playbook
-      run.
-  - Hosts [Penpot](https://penpot.app) for Jellify's design work
-  - Also home to a few x64 Linux nodes for the jobs that don't need a Mac
+<RackEnclosures />
+
+The top shelf, **Cosmonautical**, is the core cluster. Its three M4 Pros run Nomad and Consul as
+server-client combos and host everything I personally rely on, from Postgres to Jellyfin.
+
+The bottom shelf, **Jellify**, is client-only. It runs
+[GitHub Actions runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners)
+for Jellify and hosts [Penpot](https://penpot.app) for Jellify's design work.
+[Xcode](https://developer.apple.com/xcode/), [Maestro](https://maestro.mobile.dev), simulators, and
+the [Android SDK](https://developer.android.com/studio) are all provisioned by Ansible, so a fresh
+Mac goes from unboxed to building and testing apps with a single playbook run.
 
 Back in 1999, Apple ran [an ad](https://www.youtube.com/watch?v=OoxvLq0dFvw) bragging that the
 [Power Mac G4](https://en.wikipedia.org/wiki/Power_Mac_G4) was so powerful it counted as a
-supercomputer under US export rules, complete with tanks rolling in to guard it. Makes me wonder how
-this rack full of Macs working together as an actual cluster would be classified.
+supercomputer under US export rules, complete with tanks rolling in to guard it. Makes me wonder
+what kind of equipment should be guarding this setup.
 
 ### The Storage
 
@@ -107,66 +107,49 @@ serves [NFS](https://en.wikipedia.org/wiki/Network_File_System) shares (music, b
 on) to the whole cluster. A DIY Thunderbolt DAS holds 10 hard drives and is attached directly to
 Cassiopeia.
 
+### Altogether Now
+
+Here's how it all fits together:
+
 <ClusterMap />
-
-### Tech Specs
-
-- Networking
-  - UniFi Dream Machine Pro
-    - Router and UniFi OS console for remote management
-  - UniFi Switch Aggregation
-    - 10Gbit networking backbone
-  - UniFi USW-24
-    - Standard networking backbone
-- Compute
-  - 3 M4 Pro Mac Minis (24GB RAM each)
-    - The "Cosmonautical" datacenter
-  - 3 M4 Mac Minis (16GB RAM each)
-    - The "[Jellify](https://jellify.app)" datacenter
-  - x64 Linux nodes
-    - Also in the "Jellify" datacenter, for jobs that don't need a Mac
-- Storage
-  - UNAS Pro 8
-  - DIY Thunderbolt DAS
 
 ## Software Sells Hardware
 
-Hardware is nothing without the software to leverage it. Running bleeding-edge, proprietary hardware
-does limit the fun, but as you might imagine there is still plenty of fun to be had.
+Hardware is nothing without the software to leverage it. As you might imagine, running
+bleeding-edge, proprietary hardware does limit the fun, but there is still plenty of fun to be had.
 
 ### The OS: macOS
 
-The software base is, of course, [macOS](https://www.apple.com/macos/). Linux _does_ support Apple
-Silicon thanks to the people way smarter than me working on [Asahi Linux](https://asahilinux.org),
-but it [doesn't support M4 chips](https://asahilinux.org/docs/platform/feature-support/m4/) - at
-least as of this writing.
+The base of the stack is [macOS](https://www.apple.com/macos/). Linux _does_ support Apple Silicon
+thanks to the people way smarter than me working on [Asahi Linux](https://asahilinux.org), but it
+[doesn't support M4 chips](https://asahilinux.org/docs/platform/feature-support/m4/) - at least as
+of this writing.
 
-macOS is very much designed for the desktop, and even daily driving a MacBook Pro didn't prepare me
-for running it headless. Most of the challenges come down to macOS assuming there's a person sitting
-in front of the screen, ready to click "Allow".
+macOS is very much designed for the desktop, and most of the challenges come down to macOS assuming
+there's a person sitting in front of the screen, ready to click "Allow".
 
-#### [Local Network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)
+#### Local Network Privacy
 
-Since [macOS Sequoia](https://en.wikipedia.org/wiki/MacOS_Sequoia), apps need permission to talk to
-devices on the local network, and that permission is granted through a GUI prompt. That's great on a
-laptop, but not on a headless server. It's tied to the binary's code signature, so every time
-[Homebrew](https://brew.sh) upgrades a service like `consul` or `php`, macOS treats the new binary
-as a stranger and wants a fresh click. As far as I can tell this can't be scripted either, since the
-permissions database is protected by
+Since [macOS Sequoia](https://en.wikipedia.org/wiki/MacOS_Sequoia), apps need
+[permission to talk to devices on the local network](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy),
+and that permission is granted through a GUI prompt. That's great on a laptop, but not on a headless
+server. It's tied to the binary's code signature, so every time [Homebrew](https://brew.sh) upgrades
+a service like `consul` or `php`, macOS treats the new binary as a stranger and wants a fresh click.
+As far as I can tell this can't be scripted either, since the permissions database is protected by
 [System Integrity Protection](https://support.apple.com/en-us/102149). It's pretty frustrating: the
 daemon logs `no route to host` while `nc` and `ssh` to the exact same IP work just fine.
 
-#### [Removable and Network Volumes](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac)
+#### Removable and Network Volumes
 
-macOS gates removable and network volumes behind privacy prompts, so you get treated to gems like
-_"Nomad would like to access files on a removable volume"_ and _"Nomad would like to access files on
-a network volume"_. On a cluster whose storage lives on a Thunderbolt DAS and a NAS, that's pretty
-much everything. macOS pins the request on the process that launched the task, so it's Nomad asking
-on behalf of Jellyfin, Postgres, and everyone else. Until someone clicks "Allow", the task just sees
-a permission error.
+macOS gates removable and network volumes behind
+[privacy prompts](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac),
+so you get treated to gems like _"This application would like to access files on a removable
+volume"_ and _"This application would like to access files on a network volume"_. On a cluster whose
+storage lives externally, that's pretty much everything. Until someone clicks "Allow", the task just
+sits waiting to start up.
 
-Neither has been a dealbreaker for me, since nowadays these prompts only come up after upgrades, but
-it does mean I'm using macOS
+Neither of these have been a dealbreaker for me, since nowadays these prompts only come up after I'm
+doing upgrades, but it does mean I'm using macOS
 [Screen Sharing](https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac)
 or connecting through [Guacamole](https://guacamole.apache.org) when things change to ensure that
 everything is connecting properly.
@@ -246,7 +229,7 @@ jobs lives.
 
 ### The Management: Ansible
 
-Setting up six Macs by hand was never going to happen. I'm far too lazy for that.
+Setting up six Macs by hand was never going to happen, I'm _far_ too lazy for that.
 
 [Ansible](https://www.ansible.com) was the obvious choice for managing this six-pack. It runs over
 SSH and only needs Python on the target, which the
@@ -291,52 +274,16 @@ never dissolved.
 
 The jobs I run on the rack can be broken up into tiers, based on how critical they are.
 
-- **Tier 1** • _Core Infrastructure_
-  - [Postgres](https://www.postgresql.org) (Patroni, using Consul as its DCS)
-    - A separate Nomad job takes a
-      [`pg_dumpall`](https://www.postgresql.org/docs/current/app-pg-dumpall.html) every 6 hours
-  - [Redis](https://redis.io) +
-    [Sentinel](https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/)
-  - [SeaweedFS](https://github.com/seaweedfs/seaweedfs) (3 masters, 3 volume servers, a filer, NFS
-    backup)
-  - [Traefik](https://traefik.io) + [Fail2ban](https://github.com/fail2ban/fail2ban)
-  - [OpenLDAP](https://www.openldap.org) + [Keycloak](https://www.keycloak.org)
-  - Semaphore
-    - Runs the Ansible and Terraform that deploy everything else, including itself
-- **Tier 2** • _Mission Critical Applications_
-  - [Nextcloud](https://nextcloud.com)
-    - Primary app is deployed as a Nomad service
-    - Nomad batch jobs are deployed for Nextcloud tasks to run on schedule
-      - Nextcloud's cron
-      - preview generation
-      - NFS share scans
-      - S3 backups to [Backblaze](https://www.backblaze.com/cloud-storage)
-  - Jellyfin
-    - A native `.app` that uses Apple's
-      [VideoToolbox](https://developer.apple.com/documentation/videotoolbox) for
-      [hardware accelerated transcoding](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/)
-    - [Dispatcharr](https://github.com/Dispatcharr/Dispatcharr) acts as an
-      [HDHomeRun](https://www.silicondust.com) tuner for Live TV
-  - [AudioMuse-AI](https://github.com/NeptuneHub/AudioMuse-AI)
-    - A native `.app` for music sonic analysis, leveraging CoreML
-  - Ollama + [Open WebUI](https://openwebui.com)
-  - Penpot
-    - Runs on the Jellify datacenter as Apple `container` tasks, with Keycloak SSO gated to
-      Jellify's GitHub teams
-- **Tier 3** • _Secondary Applications_
-  - [RomM](https://github.com/rommapp/romm)
-  - Guacamole
-  - [Seerr](https://github.com/seerr-team/seerr) for media requests
-  - GitHub Actions runners for Jellify (more on those below)
+<AppTiers />
 
 Some jobs are `raw_exec`, running on bare macOS (Jellyfin, Postgres/Patroni, Nextcloud's php-fpm,
 AudioMuse), while others are Linux containers through Apple `container` via my
 [`nomad-driver-container`](https://github.com/anultravioletaurora/nomad-driver-container) plugin.
 
-## Shut Up and Drive
+## Shut Up and Drive!
 
-All of this would be a very expensive space heater if nobody used it. Cosmonautical is mostly used
-by me, my friends, and my family, and Jellyfin sees the most use by a mile.
+All of this would be a very beautiful but expensive space heater if nobody used it. Cosmonautical is
+mostly used by me, my friends, and my family, and Jellyfin sees the most use by a mile.
 
 ### Jellyfin and Co.
 
@@ -450,7 +397,7 @@ writing a word, all powered by a Mac Mini in my rack.
 
 The newest job on the rack is [Penpot](https://penpot.app), an open source design and prototyping
 tool. Jellify's designs used to live in [Figma](https://www.figma.com), but we wanted a more free
-and open alternative and Penpot is the one we landed on Unlike the rest of my Tier 2 apps, it runs
+and open alternative and Penpot is the one we landed on. Unlike the rest of my Tier 2 apps, it runs
 on the Jellify datacenter: the frontend, backend, and exporter each run as an Apple `container` task
 on the Jellify Macs.
 
@@ -498,9 +445,25 @@ opens a PR against my Terraform whenever a new release of an app ships. Once I m
 Semaphore runs `terraform plan` and then holds the change for my approval before `terraform apply`
 rolls it out to the cluster. GitOps FTW.
 
+### System Updates
+
+This is where we reach another one of macOS's weak points: system updates will invariably require a
+restart. There's no live patching and no swapping out the kernel while the host keeps serving, so
+every macOS update means taking a node down for 5-15 minutes while it installs and reboots.
+
+The tiering takes most of the sting out of this. Everything in Tier 1 is either highly available or
+able to fail over, so Postgres hands off to a replica, Consul and Nomad hold quorum on the remaining
+servers, and Nomad reschedules what it can onto the other Macs. I just do one node at a time and
+wait for it to rejoin before moving on to the next. Security updates are set to install
+automatically, so at least the most urgent patches aren't waiting on me.
+
+Still, it's a pain. Every update is a planned outage for whatever can't move, and a reason to
+babysit the rack. Apple, if you're reading this: I'd love to be able to run these system updates
+without a full reboot.
+
 ## The Power to Be Your Best
 
-So, how did my curiosity about performance per watt pan out? Pretty well, actually.
+How did my planning around performance per watt pan out? Pretty well, actually.
 
 Before the Macs, my three-node Harvester cluster (each node with a Ryzen 7 5700G and an RTX 4060)
 idled somewhere in the mid 200Ws, and could easily pull around 400W once I threw some real load at
@@ -520,17 +483,18 @@ a month. Twice the nodes, less power.
 
 ## Should You Eat the Forbidden Fruit?
 
-For most people, as you might've guessed, absolutely not. If you don't _need_ macOS, a cheaper Linux
+For most people, as you might've guessed, probably not. If you don't _need_ macOS, a cheaper Linux
 box with discrete graphics for hardware acceleration will get you to the same place with far less
 friction.
 
-But if you're a die-hard Apple fan, appreciate funky hardware, or your use case actually requires
+But if you're a die-hard Apple fan, appreciate fun hardware, or your use case actually requires
 Apple's software like Xcode, the seeds you sow will yield a nice harvest. The Minis are whisper
-quiet, sip power, and running them as a cluster is entirely possible.
+quiet, sip power, and can really crunch data. Running them as a cluster, as you can see, is entirely
+possible.
 
-You need to go in with your eyes open. They aren't cheap, and macOS will fight you every step of the
-way. No matter how much you automate, be prepared to remote into the desktop every now and again to
-click through whatever prompt it's decided to throw at you this time.
+They aren't cheap, and macOS is prepared to fight you every step of the way. No matter how much you
+automate, be prepared for reboots, and to remote into the desktop every now and again to click
+through whatever prompt it's decided to throw at you this time.
 
 ## What's Next?
 
@@ -553,13 +517,12 @@ Ollama can't do that part, since it only runs a model on one machine. Apple's
 [distributed mode](https://ml-explore.github.io/mlx/build/html/usage/distributed.html) is built to
 use RDMA over Thunderbolt, and [`mlx-lm`](https://github.com/ml-explore/mlx-lm) can shard a model
 across both Minis and serve it over an OpenAI-compatible API. That means Open WebUI and the release
-notes pipeline can talk to it the same way they talk to Ollama today. Ollama can stick around for
-the smaller models, and MLX gets the big one that needs both machines.
+notes pipeline can talk to it the same way they talk to Ollama today.
 
 ### HomeKitschy
 
-My smart home already runs on [Home Assistant OS](https://www.home-assistant.io/installation/), on
-(you guessed it) a Mac Mini. This one's a
+My smart home already runs on [Home Assistant OS](https://www.home-assistant.io/installation/), on a
+(you guessed it) Mac Mini. This one's a
 [2012 Intel model](https://en.wikipedia.org/wiki/Mac_mini#Third_generation_%28Unibody%29) with a
 [Nortek GoControl HUSBZB-1 QuickStick Combo](https://zigbee.blakadder.com/Nortek_HUSBZB-1.html)
 Zigbee + Z-Wave USB stick plugged into it. Home Assistant's
@@ -589,8 +552,7 @@ A lot of people made this setup possible and inspired me to build it, and they d
 
 ### The Maintainers
 
-Every piece of this setup stands on someone else's work, and most of it is maintained in the open by
-people who owe me nothing. Thank you to the maintainers of:
+This project really does stand on the shoulders of giants. Thank you to the maintainers of:
 
 - [Homebrew](https://brew.sh), which installs and upgrades just about everything on the Macs
 - [Nomad](https://www.nomadproject.io), [Consul](https://www.consul.io), and
