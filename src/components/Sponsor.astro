@@ -76,10 +76,12 @@ const { heading = 'Like what you see?' } = Astro.props
 		color: var(--background);
 		font-weight: 700;
 		text-decoration: none;
+		box-shadow: var(--shadow-rest);
 	}
 
 	.links a:hover,
 	.links a:focus-visible {
-		box-shadow: 0 8px 24px -8px var(--primary);
+		box-shadow: var(--shadow-raised);
+		transform: translateY(-1px);
 	}
 </style>
