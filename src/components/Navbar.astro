@@ -1,11 +1,11 @@
 ---
-import { navLinks, socialLinks } from '@/config'
+import { musicLink, navLinks, socialLinks } from '@/config'
 import Icon from './Icon.astro'
 
-// GitHub and LinkedIn stay one tap away in the header; the rest live in the footer and on /contact
-const quickLinks = socialLinks.filter((link) =>
-	['GitHub', 'LinkedIn'].includes(link.label),
-)
+// GitHub and LinkedIn stay one tap away in the header, with Music between them; the rest live in the footer and on /contact
+const socialLink = (label: string) =>
+	socialLinks.find((link) => link.label === label)!
+const quickLinks = [socialLink('GitHub'), musicLink, socialLink('LinkedIn')]
 
 // The home page's large photo claims the avatar's view transition name, and a name can only be used once per page
 const isHome =

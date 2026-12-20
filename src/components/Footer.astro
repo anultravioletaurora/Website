@@ -1,8 +1,10 @@
 ---
-import { emailLink, rssLink, SITE_NAME, socialLinks } from '@/config'
+import { emailLink, musicLink, rssLink, SITE_NAME, socialLinks } from '@/config'
 import Icon from './Icon.astro'
 
-const links = [...socialLinks, emailLink, rssLink]
+// Music sits right after GitHub, the same as in the header
+const [github, ...others] = socialLinks
+const links = [github, musicLink, ...others, emailLink, rssLink]
 ---
 
 <footer>

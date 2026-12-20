@@ -4,6 +4,7 @@ import {
 	mdiGithub,
 	mdiLinkedin,
 	mdiMastodon,
+	mdiMusic,
 	mdiPost,
 	mdiJellyfish,
 	mdiReddit,
@@ -103,3 +104,10 @@ export const projects: Link[] = [
 			'A free and open source music player for Jellyfin, available on iOS and Android.',
 	},
 ]
+
+// Scores playable in the browser, on their own subdomain (the Music repo's site/ folder)
+export const musicLink = {
+	label: 'Music',
+	icon: mdiMusic,
+	href: 'https://music.violetcaulfield.com',
+} satisfies Link
