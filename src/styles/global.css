@@ -71,7 +71,8 @@
 		--accent: #f76ea9;
 		--neutral: #a19eb5;
 		--translucent: rgba(0, 0, 0, 0.5);
-		--ink: #ffffff;
+		/* Muted lavender, since pure white outlines are harsh on the dark background */
+		--ink: #a39cc0;
 		--tint: #2a2735;
 		--on-primary: #0c0622;
 	}
