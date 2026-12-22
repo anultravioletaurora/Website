@@ -53,7 +53,7 @@ const image = `/blog/${post.id}.png`
 
 			<h1>{post.data.title}</h1>
 			<p class='meta'>
-				<time datetime={post.data.date.toISOString()}>
+				<time class='sticker' datetime={post.data.date.toISOString()}>
 					{formatPostDate(post.data.date)}
 				</time>
 			</p>
@@ -84,16 +84,15 @@ const image = `/blog/${post.id}.png`
 	}
 
 	.meta {
-		margin-top: 0.5rem;
-		font-weight: 600;
-		color: var(--accent);
+		margin-top: 0.75rem;
 	}
 
 	/* Markdown output isn't scoped, so style it through :global */
 	article :global(h2) {
 		margin: 2.5rem 0 0.5rem;
-		font-size: 1.25rem;
-		font-weight: 700;
+		font-size: 1.5rem;
+		font-weight: 900;
+		line-height: 1.2;
 	}
 
 	article :global(ul),
@@ -107,11 +106,20 @@ const image = `/blog/${post.id}.png`
 
 	article :global(a) {
 		color: var(--primary);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.15em;
+	}
+
+	article :global(p a:hover),
+	article :global(li a:hover) {
+		background-color: var(--pop);
+		color: var(--on-pop);
 	}
 
 	article :global(img) {
 		max-width: 100%;
 		height: auto;
+		border: var(--border);
 		border-radius: 7px;
 	}
 
@@ -133,14 +141,17 @@ const image = `/blog/${post.id}.png`
 
 	article :global(blockquote) {
 		margin: 1.5rem 0;
-		padding-left: 1rem;
-		border-left: 3px solid var(--accent);
-		color: var(--neutral);
+		padding: 0.25rem 1.25rem;
+		border: var(--border);
+		border-radius: 7px;
+		background-color: var(--tint);
 	}
 
 	article :global(pre) {
 		padding: 1rem;
+		border: var(--border);
 		border-radius: 7px;
+		box-shadow: var(--shadow);
 		overflow-x: auto;
 	}
 
@@ -154,6 +165,6 @@ const image = `/blog/${post.id}.png`
 		font-size: 0.9em;
 		padding: 0.1em 0.3em;
 		border-radius: 4px;
-		background-color: var(--background-50);
+		background-color: var(--tint);
 	}
 </style>
