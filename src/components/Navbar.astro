@@ -7,22 +7,22 @@ const socialLink = (label: string) =>
 	socialLinks.find((link) => link.label === label)!
 const quickLinks = [socialLink('GitHub'), musicLink, socialLink('LinkedIn')]
 
-// The home page's large photo claims the avatar's view transition name, and a name can only be used once per page
+// The home page already shows the large photo, so its header has initials instead. On other pages the photo glides up here
 const isHome =
 	Astro.url.pathname === '/' || Astro.url.pathname === '/index.html'
 ---
 
 <header>
 	<nav aria-label='Main'>
-		<a class='brand' href='/'>
-			<img
-				class:list={['avatar', { transition: !isHome }]}
-				src='/avatar.webp'
-				alt=''
-				width='36'
-				height='36'
-			/>
-			<span>Violet Caulfield</span>
+		<a class='brand' href='/' aria-label='Violet Caulfield'>
+			{isHome ? (
+				<span class='avatar initials' aria-hidden='true'>
+					VC
+				</span>
+			) : (
+				<img class='avatar' src='/avatar.webp' alt='' width='36' height='36' />
+			)}
+			<span class='name'>Violet Caulfield</span>
 		</a>
 
 		<ul class='pages'>
@@ -55,11 +55,8 @@ const isHome =
 		position: sticky;
 		top: 0;
 		z-index: 10;
-		background-color: var(--background-75);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-		border-bottom: 1px solid
-			color-mix(in srgb, var(--border-color) 40%, transparent);
+		background-color: var(--background);
+		border-bottom: var(--border);
 	}
 
 	nav {
@@ -83,22 +80,31 @@ const isHome =
 	.brand {
 		margin-right: auto;
 		font-size: 1.125rem;
-		font-weight: 700;
+		font-weight: 900;
 		gap: 0.625rem;
 	}
 
-	/* Same gradient ring as the home page photo, so it stands out from the dark header */
 	.avatar {
 		width: 2.25rem;
 		height: 2.25rem;
-		padding: 2px;
-		border-radius: 50%;
+		border: 2px solid var(--ink);
+		border-radius: 7px;
 		object-fit: cover;
-		background: var(--gradient);
+		background-color: var(--primary);
 	}
 
-	.avatar.transition {
+	img.avatar {
 		view-transition-name: avatar;
+	}
+
+	.initials {
+		display: grid;
+		place-items: center;
+		background-color: var(--pop);
+		color: var(--on-pop);
+		font-size: 1rem;
+		font-weight: 900;
+		line-height: 1;
 	}
 
 	ul {
@@ -110,14 +116,13 @@ const isHome =
 	}
 
 	.pages a {
-		font-weight: 600;
+		font-weight: 700;
 		padding: 0.375rem 0.75rem;
 	}
 
 	.social {
 		padding-left: 0.75rem;
-		border-left: 1px solid
-			color-mix(in srgb, var(--border-color) 40%, transparent);
+		border-left: var(--border);
 	}
 
 	.social a {
@@ -126,13 +131,20 @@ const isHome =
 
 	a:hover,
 	a:focus-visible {
-		color: var(--primary);
-		background-color: var(--background-50);
+		color: var(--on-pop);
+		background-color: var(--pop);
+		box-shadow: 3px 3px 0 var(--ink);
+	}
+
+	a:active {
+		box-shadow: 0 0 0 var(--ink);
 	}
 
 	.brand:hover,
 	.brand:focus-visible {
+		color: var(--color);
 		background-color: transparent;
+		box-shadow: none;
 	}
 
 	/* Logo, pages, and two icons are all that fit on phones */
@@ -141,7 +153,7 @@ const isHome =
 			gap: 0.25rem;
 		}
 
-		.brand span {
+		.brand .name {
 			display: none;
 		}
 

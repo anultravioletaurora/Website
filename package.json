@@ -11,7 +11,7 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"typecheck": "astro check && tsc -p worker",
-		"og-image": "bun scripts/og-image.mjs",
+		"og-image": "node scripts/og-image.mjs",
 		"deploy:version": "bun run build && wrangler versions upload",
 		"deploy": "bun run build && wrangler deploy",
 		"prepare": "husky"
@@ -36,7 +36,7 @@
 		"prettier": "3.10.2",
 		"prettier-plugin-astro": "1.1.2",
 		"sharp": "0.35.6",
-		"typescript": "7.0.2",
+		"typescript": "6.0.3",
 		"typescript-eslint": "8.74.0",
 		"wrangler": "4.171.0"
 	},

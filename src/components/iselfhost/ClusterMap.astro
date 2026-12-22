@@ -68,7 +68,7 @@ const datacenters = [
 		gap: 0.25rem 0.5rem;
 		padding: 0.625rem 1rem;
 		border-radius: 10px;
-		border: 1px solid var(--border-color);
+		border: 2px solid var(--ink);
 		background-color: var(--background-25);
 		text-align: center;
 	}
@@ -97,9 +97,10 @@ const datacenters = [
 		content: '';
 		position: absolute;
 		top: calc(var(--link) * -1);
-		left: 25%;
-		right: 25%;
-		border-top: 2px solid var(--border-color);
+		/* The middle of each column, allowing for the gap between them */
+		left: calc(25% - 0.1875rem);
+		right: calc(25% - 0.1875rem);
+		border-top: 2px solid var(--ink);
 	}
 
 	.datacenters::after {
@@ -108,14 +109,14 @@ const datacenters = [
 		top: calc(var(--link) * -2);
 		left: 50%;
 		height: var(--link);
-		border-left: 2px solid var(--border-color);
+		border-left: 2px solid var(--ink);
 	}
 
 	.dc {
 		position: relative;
 		padding: 0.75rem;
 		border-radius: 14px;
-		border: 1px solid var(--border-color);
+		border: 2px solid var(--ink);
 		background-color: var(--background-25);
 	}
 
@@ -125,17 +126,18 @@ const datacenters = [
 		top: calc(var(--link) * -1);
 		left: 50%;
 		height: var(--link);
-		border-left: 2px solid var(--border-color);
+		border-left: 2px solid var(--ink);
 	}
 
 	.dc.fast {
-		background:
-			linear-gradient(var(--background), var(--background)) padding-box,
-			var(--gradient) border-box;
-		border: 2px solid transparent;
+		background-color: var(--background);
+		border: 3px solid var(--primary);
 	}
 
 	.dc.fast::before {
+		/* Reaches past the thicker border to the bus above */
+		top: calc(var(--link) * -1 - 2px);
+		height: calc(var(--link) + 2px);
 		border-left: 4px solid var(--primary);
 		margin-left: -1px;
 	}

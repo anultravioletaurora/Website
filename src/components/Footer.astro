@@ -32,8 +32,8 @@ const links = [github, musicLink, ...others, emailLink, rssLink]
 
 <style>
 	footer {
-		border-top: 1px solid
-			color-mix(in srgb, var(--border-color) 40%, transparent);
+		border-top: var(--border);
+		background-color: var(--tint);
 	}
 
 	.inner {
@@ -50,7 +50,7 @@ const links = [github, musicLink, ...others, emailLink, rssLink]
 	p {
 		margin: 0;
 		font-size: 0.875rem;
-		color: var(--neutral);
+		color: var(--color);
 	}
 
 	ul {
@@ -66,12 +66,17 @@ const links = [github, musicLink, ...others, emailLink, rssLink]
 		display: inline-flex;
 		padding: 0.5rem;
 		border-radius: 7px;
-		color: var(--neutral);
+		color: var(--color);
 	}
 
 	a:hover,
 	a:focus-visible {
-		color: var(--accent);
-		background-color: var(--background-50);
+		color: var(--on-pop);
+		background-color: var(--pop);
+		box-shadow: 3px 3px 0 var(--ink);
+	}
+
+	a:active {
+		box-shadow: 0 0 0 var(--ink);
 	}
 </style>
