@@ -193,6 +193,14 @@ a em {
 	transition-timing-function: ease-out;
 }
 
+/* Buttons keep crisp white outlines in dark mode, so they stand out from the lavender around them */
+@media (prefers-color-scheme: dark) {
+	.button,
+	button.pressable {
+		--ink: #ffffff;
+	}
+}
+
 /* Covers the spots it moved away from, so the edges don't flicker on hover or miss clicks */
 .pressable:hover::before,
 .pressable:active::before {
